@@ -1,300 +1,144 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
-    <head>
-        <meta content="en-us" http-equiv="Content-Language" />
-        <meta content="text/html; charset=utf-8" http-equiv="Content-Type" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-        <title>${TITLE}</title>
-    </head>
+<head>
+    <meta content="en-us" http-equiv="Content-Language" />
+    <meta content="text/html; charset=utf-8" http-equiv="Content-Type" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>${TITLE}</title>
     <style>
-        body {
-        background: ${backgroundColor};
-        text-align: center;
-        margin: 0px;
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: ${backgroundColor};
+            color: ${searchBarTextColor};
+            font-family: system-ui, -apple-system, Roboto, sans-serif;
         }
-        * {
-        box-sizing: border-box;
+        .wrap {
+            min-height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 20px 64px;
         }
-        /* Style the search field */
-        form.example input[type=text] {
-        padding: 10px;
-        font-size: 17px;
-        border: 1px solid ${borderColor};
-        float: left;
-        width: 83%;
-        -moz-box-shadow: 0 0 1px ${borderColor};
-        -webkit-box-shadow: 0 0 1px ${borderColor};
-        box-shadow: 0 0 1px ${borderColor};
-        border-top-left-radius: 25px;
-        border-bottom-left-radius: 25px;
-        border-bottom-right-radius: 10px;
-        border-top-right-radius: 10px;
-        height: 45px;
+        .brand {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 28px;
         }
-        /* Style the submit button */
-        form.example button {
-        position: relative;
-        width: 15%;
-        padding: 9px;
-        background: ${accent};
-        color: ${backgroundColor};
-        -webkit-tap-highlight-color: transparent;
-        overflow: hidden;
-        cursor: pointer;
-        border: 1px solid ${borderColor};
-        -moz-box-shadow: 0 0 1px ${borderColor};
-        -webkit-box-shadow: 0 0 1px ${borderColor};
-        box-shadow: 0 0 1px ${borderColor};
-        outline: none;
-        border-top-left-radius: 10px;
-        border-bottom-left-radius: 10px;
-        border-top-right-radius: 25px;
-        border-bottom-right-radius: 25px;
+        #image_url {
+            width: 56px;
+            height: 56px;
+            object-fit: contain;
+            border-radius: 16px;
+            margin-bottom: 12px;
         }
-        form.example button:after {
-        content: "";
-        background: #000000;
-        display: block;
-        position: absolute;
-        padding-top: 300%;
-        padding-left: 350%;
-        margin-left: -120px!important;
-        margin-top: -120%;
-        opacity: 0;
-        transition: 0.8s;
+        .brand-title {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+            opacity: 0.92;
         }
-        form.example button:active:after {
-        padding: 0;
-        margin: 0;
-        opacity: 1;
-        transition: 0s
+        .brand-sub {
+            margin-top: 4px;
+            font-size: 12px;
+            opacity: 0.55;
         }
-        /* Clear floats */
-        form.example::after {
-        content: "";
-        clear: both;
-        display: table;
-        }
-        img.smaller {
-        width: 50%;
-        max-width: 300px;
-        margin-top: 20px;
-        }
-        .outer {
-        display: table;
-        position: absolute;
-        height: 100%;
-        width: 100%;
-        }
-        .middle {
-        display: table-cell;
-        vertical-align: middle;
-        }
-        .inner {
-        margin-left: auto;
-        margin-right: auto;
-        margin-bottom: 10%;
-        width: 100%;
+        .search-form {
+            width: 100%;
+            max-width: 520px;
+            display: flex;
+            align-items: center;
+            background: ${searchBarColor};
+            border: 1px solid rgba(128, 128, 128, 0.25);
+            border-radius: 28px;
+            padding: 4px 6px 4px 18px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
         }
         #search_input {
-        color: ${searchBarTextColor};
-        background-color: ${backgroundColor};
-        padding-left: 17px;
-        }
-        .search_bar {
-        display: table;
-        vertical-align: middle;
-        width: 90%;
-        height: 35px;
-        max-width: 500px;
-        margin: 0 auto;
-        }
-        .text{
-        font-weight: 300;
-        margin-top: 0;
-        }
-        .shortcuts{
-        max-width: 500px;
-        height:auto;
-        vertical-align: middle;
-        position: relative; 
-        left: 50%;
-        transform: translateX(-50%);
-        margin-right: 50px !important;
-        bottom: 10px;
-        }
-        .button-material {
-        position: relative;
-        display: inline-block;
-        box-sizing: border-box;
-        border: none;
-        border-radius: 4px;
-        padding: 0 16px;
-        min-width: 64px;
-        height: 36px;
-        vertical-align: middle;
-        text-align: center;
-        text-overflow: ellipsis;
-        text-transform: uppercase;
-        color: ${searchBarTextColor};
-        background-color: ${backgroundColor};
-        font-size: 14px;
-        font-weight: 500;
-        line-height: 36px;
-        overflow: hidden;
-        outline: none;
-        cursor: pointer;
-        transition: box-shadow 0.2s;
-        -webkit-tap-highlight-color: transparent;
-        -webkit-user-select: none;
-        -khtml-user-select: none;
-        -moz-user-select: none;
-        -ms-user-select: none;
-        -o-user-select: none;
-        user-select: none;
-        }
-        .button-materials {
-        position: relative;
-        display: inline-block;
-        box-sizing: border-box;
-        border: none;
-        border-radius: 4px;
-        padding: 0 16px;
-        min-width: 64px;
-        height: 36px;
-        vertical-align: middle;
-        text-align: center;
-        text-overflow: ellipsis;
-        text-transform: uppercase;
-        color: ${accent};
-        background-color: ${backgroundColor};
-        font-size: 14px;
-        font-weight: 500;
-        line-height: 36px;
-        overflow: hidden;
-        outline: none;
-        cursor: pointer;
-        transition: box-shadow 0.2s;
-        -webkit-tap-highlight-color: transparent;
-        -webkit-user-select: none;
-        -khtml-user-select: none;
-        -moz-user-select: none;
-        -ms-user-select: none;
-        -o-user-select: none;
-        user-select: none;
-        }
-        h2 {
-        -webkit-user-select: none;
-        -khtml-user-select: none;
-        -moz-user-select: none;
-        -ms-user-select: none;
-        -o-user-select: none;
-        user-select: none;
-        }
-        .link {
-        height: 35px;
-        width: 35px;
-        background-color: ${searchBarColor};
-        border-radius: 50%;
-        display: inline-block;
-        margin-left: 15px;
-        margin-right: 15px;
-        }
-        .link-text {
-        display: inline-block;
-        }
-        .modal {
-        display: none; 
-        position: fixed; 
-        z-index: 1;
-        padding-top: 5vh; 
-        left: 0;
-        top: 0;
-        width: 100%; 
-        height: 100%; 
-        overflow: auto; 
-        background-color: rgb(0,0,0); 
-        background-color: rgba(0,0,0,0.4);
-        }
-        .modal-content {
-        background-color: ${backgroundColor};
-        color: ${searchBarTextColor};
-        margin: auto;
-        padding: 20px;
-        width: 80%;
-        border-radius: 8px;
-        -webkit-user-select: none;
-        -khtml-user-select: none;
-        -moz-user-select: none;
-        -ms-user-select: none;
-        -o-user-select: none;
-        user-select: none;
-        }
-        input {
-        background-color: ${backgroundColor};
-        color: ${searchBarTextColor};
-        border: 0.5px solid ${searchBarTextColor};
-        padding-left: 5px;
-        padding-right: 5px;
-        border-radius: 4px;
-        }
-        input:focus{
-        outline: none;
-        }
-        img {
-        display: block;
-        margin-left: auto;
-        margin-right: auto;
-        -webkit-tap-highlight-color: transparent;
-        }
-        a {
-        -webkit-tap-highlight-color: transparent;
-        }
-        .column {
-        display: block;
-        flex-basis: 0;
-        flex-grow: 1;
-        flex-shrink: 1;
-        padding: .75rem;
-        }
-        .edit {
-        border: none;
-        outline: none;
+            flex: 1;
+            min-width: 0;
+            height: 44px;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: ${searchBarTextColor};
+            font-size: 15px;
         }
         #search_submit {
-        outline: none;
-        height: 45px;
+            width: 42px;
+            height: 42px;
+            border: none;
+            border-radius: 50%;
+            background: ${accent};
+            color: ${backgroundColor};
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .shortcuts {
+            margin-top: 28px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            max-width: 520px;
+        }
+        .chip {
+            text-decoration: none;
+            color: ${searchBarTextColor};
+            background: ${searchBarColor};
+            border: 1px solid rgba(128, 128, 128, 0.22);
+            border-radius: 20px;
+            padding: 9px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            opacity: 0.88;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .chip:active {
+            opacity: 0.65;
         }
     </style>
-    <body>
-        <div class="outer">
-            <div class="middle">
-                <div class="inner">
-                    <img id="image_url" class="smaller" src="${IMAGE}">
-                    </br>
-                    </br>
-                    <form onsubmit="return search()" class="search_bar example" autocomplete="off">
-                        <button type="submit" id="search_submit">
-                            <svg height="24px" viewBox="0 0 24 24" width="24px" fill="${backgroundColor}">
-                                <path d="M0 0h24v24H0V0z" fill="none"/>
-                                <path d="M15.5 14h-.79l-.28-.27c1.2-1.4 1.82-3.31 1.48-5.34-.47-2.78-2.79-5-5.59-5.34-4.23-.52-7.79 3.04-7.27 7.27.34 2.8 2.56 5.12 5.34 5.59 2.03.34 3.94-.28 5.34-1.48l.27.28v.79l4.25 4.25c.41.41 1.08.41 1.49 0 .41-.41.41-1.08 0-1.49L15.5 14zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
-                            </svg>
-                        </button>
-                        <span>
-                        <input class="search" type="text" id="search_input" placeholder="${search}"/>
-                        </span>
-                    </form>
-                </div>
-            </div>
+</head>
+<body>
+    <div class="wrap">
+        <div class="brand">
+            <img id="image_url" src="${IMAGE}" alt="Search" />
+            <div class="brand-title">Safe Browser</div>
+            <div class="brand-sub">Strict SafeSearch &amp; Guard Active</div>
         </div>
+        <form onsubmit="return search()" class="search-form" autocomplete="off">
+            <input type="text" id="search_input" placeholder="${search}" />
+            <button type="submit" id="search_submit" aria-label="Search">
+                <svg height="20px" viewBox="0 0 24 24" width="20px" fill="currentColor">
+                    <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                </svg>
+            </button>
+        </form>
+        <div class="shortcuts">
+            <a class="chip" href="https://www.google.com">Google</a>
+            <a class="chip" href="https://www.youtube.com">YouTube</a>
+            <a class="chip" href="https://www.wikipedia.org">Wikipedia</a>
+            <a class="chip" href="https://github.com">GitHub</a>
         </div>
-        <script type="text/javascript">
-            function search() {
-                if (document.getElementById("search_input").value != "") {
-                    window.location.href = "${BASE_URL}" + document.getElementById("search_input").value;
-                    document.getElementById("search_input").value = "";
-                }
-                return false;
+    </div>
+    <script type="text/javascript">
+        function search() {
+            var q = document.getElementById("search_input").value.trim();
+            if (q !== "") {
+                window.location.href = "${BASE_URL}" + encodeURIComponent(q);
+                document.getElementById("search_input").value = "";
             }
-        </script>
-    </body>
+            return false;
+        }
+    </script>
+</body>
+</html>
