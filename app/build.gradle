@@ -97,7 +97,7 @@ android {
                     'proguard-android-optimize.txt'),
                     'proguard-project.txt'
             // Use debug signing for now
-            //signingConfig debug.signingConfig
+            signingConfig signingConfigs.debug
 
             ndk {
                 //abiFilters "arm64-v8a", "armeabi-v7a", "armeabi", "mips"
