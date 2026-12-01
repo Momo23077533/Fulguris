@@ -4,6 +4,7 @@ import fulguris.BuildConfig
 import fulguris.R
 import fulguris.adblock.AbpBlockerManager
 import fulguris.adblock.AdBlocker
+import fulguris.adblock.ColdTurkeyBlocker
 import fulguris.adblock.NoOpAdBlocker
 import fulguris.browser.WebBrowser
 import fulguris.activity.FRAGMENT_CLASS_NAME
@@ -203,6 +204,25 @@ class WebPageClient(
      */
     override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
         Timber.v("$ihs : shouldInterceptRequest - ${if (request.isForMainFrame) "Main frame" else "Resource"} - ${request.url}")
+
+        ColdTurkeyBlocker.matchBlockedRule(activity, request.url.toString())?.let { matchedRule ->
+            Timber.i("$ihs : ColdTurkeyBlocker blocked ($matchedRule): ${request.url}")
+            if (request.isForMainFrame) {
+                if (webPageTab.targetUrl != request.url) {
+                    webPageTab.targetUrl = request.url
+                }
+                pageLoadStartTime = System.currentTimeMillis()
+                onPageFinishedDone = false
+            }
+            synchronized(pageRequests) {
+                pageRequests.add(PageRequest(request.url.toString(), true))
+            }
+            return if (request.isForMainFrame) {
+                ColdTurkeyBlocker.createBlockedResponse(request.url.toString(), matchedRule)
+            } else {
+                ColdTurkeyBlocker.createEmptyResponse()
+            }
+        }
 
         // First, check if ad blocker blocks this request (returns dummy response if blocked, null if not)
         val response = adBlock.shouldBlock(request, currentUrl)
@@ -853,6 +873,14 @@ class WebPageClient(
         val uri = Uri.parse(url)
         val headers = webPageTab.requestHeaders
 
+        ColdTurkeyBlocker.matchBlockedRule(activity, url)?.let { matchedRule ->
+            Timber.i("$ihs : Navigation blocked by ColdTurkeyBlocker ($matchedRule): $url")
+            if (request.isForMainFrame) {
+                ColdTurkeyBlocker.showBlockedPage(view, url, matchedRule)
+            }
+            return true
+        }
+
         // If this is an about page, immediately load, we don't need to leave the app
         // If we are in incognito, immediately load, we don't want the url to leave the app
         if (webPageTab.isIncognito || url.isSpecialUrl() || URLUtil.isAboutUrl(url)) {
@@ -1196,6 +1224,12 @@ class WebPageClient(
     override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
         Timber.d("$ihs : doUpdateVisitedHistory: $isReload - $url - ${view.url}")
         super.doUpdateVisitedHistory(view, url, isReload)
+
+        ColdTurkeyBlocker.matchBlockedRule(activity, url)?.let { matchedRule ->
+            Timber.i("$ihs : SPA navigation blocked by ColdTurkeyBlocker ($matchedRule): $url")
+            ColdTurkeyBlocker.showBlockedPage(view, url, matchedRule)
+            return
+        }
 
         // We used that
         //onPageFinishedDone = false
