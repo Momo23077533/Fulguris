@@ -67,7 +67,7 @@ import javax.inject.Singleton
             PrefKeys.ShowToolBarOnPageTop to true,
             PrefKeys.HideToolBarTimeout to 0F,
             PrefKeys.PullToRefresh to true,
-            PrefKeys.ToolbarsBottom to false,
+            PrefKeys.ToolbarsBottom to true,
             PrefKeys.DesktopWidth to 200F,
             PrefKeys.UseCutoutArea to true,
             PrefKeys.SystemGestureClearance to 0F,
