@@ -508,12 +508,7 @@ abstract class WebBrowserActivity : ThemedBrowserActivity(),
 
         initialize(savedInstanceState)
 
-        if (BuildConfig.FLAVOR.contains("slionsFullDownload")) {
-            tabsManager.doOnceAfterInitialization {
-                // Check for update after a short delay, hoping user engagement is better and message more visible
-                mainHandler.postDelayed({ checkForUpdates() }, 3000)
-            }
-        } else if (BuildConfig.FLAVOR_BRAND != "slions") {
+        if (BuildConfig.FLAVOR_BRAND != "slions") {
             // As per CPAL license show attribution if not slions brand
             makeSnackbar("",5000, Gravity.TOP).setAction("Powered by ?Fulguris") {
                 Intent(Intent.ACTION_VIEW).apply{
@@ -528,20 +523,6 @@ abstract class WebBrowserActivity : ThemedBrowserActivity(),
         tabsManager.doOnceAfterInitialization {
             // If our version code was changed
             if (userPreferences.versionCode != BuildConfig.VERSION_CODE) {
-                // This callback is not tied to our lifecycle (TabsManager outlives
-                // us): if we're finishing/destroyed the window token is gone and
-                // showing a dialog would crash with BadTokenException.
-                val canShowDialog = !isFinishing && !isDestroyed
-                if (userPreferences.versionCode==0
-                        // Added this check to avoid show welcome message to existing installation
-                        // TODO: Remove that a few versions down the road
-                        && sessionsManager.sessions().count()==1 && tabsManager.allTabs.count()==1) {
-                    // First run
-                    if (canShowDialog) welcomeToFulguris()
-                } else {
-                    // Version was updated
-                    if (canShowDialog) notifyVersionUpdate()
-                }
                 // Persist our current version so that we don't kick in next time
                 userPreferences.versionCode = BuildConfig.VERSION_CODE
             }
@@ -5541,18 +5522,7 @@ abstract class WebBrowserActivity : ThemedBrowserActivity(),
      * Welcome user after first installation.
      */
     private fun welcomeToFulguris() {
-        MaterialAlertDialogBuilder(this)
-                .setCancelable(true)
-                .setTitle(R.string.title_welcome)
-                .setMessage(R.string.message_welcome)
-                .setNegativeButton(R.string.no, null)
-                .setPositiveButton(R.string.yes) { _, _ -> val url = getString(R.string.url_app_home_page)
-                    val i = Intent(Intent.ACTION_VIEW)
-                    i.data = Uri.parse(url)
-                    // Make sure we don't send ourselves to the background when closing a tab we opened ourselves
-                    i.putExtra("PACKAGE", packageName)
-                    startActivity(i)}
-                .launch()
+        return
     }
 
 
@@ -5560,20 +5530,7 @@ abstract class WebBrowserActivity : ThemedBrowserActivity(),
      * Notify user about application update.
      */
     private fun notifyVersionUpdate() {
-        // TODO: Consider using snackbar instead to be less intrusive, make it a settings option?
-        MaterialAlertDialogBuilder(this)
-                .setCancelable(true)
-                .setIcon(R.drawable.ic_lightning)
-                .setTitle(R.string.dialog_title_updated)
-                .setMessage(getString(R.string.dialog_message_updated, BuildConfig.VERSION_NAME))
-                .setNegativeButton(R.string.no, null)
-                .setPositiveButton(R.string.yes) { _, _ -> val url = getString(R.string.url_app_updates)
-                    val i = Intent(Intent.ACTION_VIEW)
-                    i.data = Uri.parse(url)
-                    // Make sure we don't send ourselves to the background when closing a tab we opened ourselves
-                    i.putExtra("PACKAGE", packageName)
-                    startActivity(i)}
-                .launch()
+        return
     }
 
 
@@ -5581,48 +5538,7 @@ abstract class WebBrowserActivity : ThemedBrowserActivity(),
      * Check for update on slions.net.
      */
     private fun checkForUpdates() {
-        val url = getString(R.string.slions_update_check_url)
-        // Request a JSON object response from the provided URL.
-        val request = object: JsonObjectRequest(Request.Method.GET, url, null,
-                Response.Listener<JSONObject> { response ->
-
-                    val latestVersion = response.getJSONArray("versions").getJSONObject(0).getString("version_string")
-                    if (latestVersion != BuildConfig.VERSION_NAME) {
-                        // We have an update available, tell our user about it
-                        makeSnackbar(
-                                getString(R.string.update_available) + " - v" + latestVersion, 5000, if (configPrefs.toolbarsBottom) Gravity.TOP else Gravity.BOTTOM) //Snackbar.LENGTH_LONG
-                                .setAction(R.string.show, OnClickListener {
-                                    val url = getString(R.string.url_app_home_page)
-                                    val i = Intent(Intent.ACTION_VIEW)
-                                    i.data = Uri.parse(url)
-                                    // Make sure we don't send ourselves to the background when closing a tab we opened ourselves
-                                    i.putExtra("PACKAGE", packageName)
-                                    startActivity(i)
-                                }).show()
-                    }
-
-                    //Log.d(TAG,response.toString())
-                },
-                Response.ErrorListener { error: VolleyError ->
-                    // Just ignore error for background update check
-                    // Use the following for network status code
-                    // Though networkResponse can be null in flight mode for instance
-                    // error.networkResponse.statusCode.toString()
-
-                }
-        ){
-            @Throws(AuthFailureError::class)
-            override fun getHeaders(): Map<String, String> {
-                val params: MutableMap<String, String> = HashMap()
-                // Provide here slions.net API key as part of this requests HTTP headers
-                params["XF-Api-Key"] = getString(R.string.slions_api_key)
-                return params
-            }
-        }
-
-        request.tag = TAG
-        // Add the request to the RequestQueue.
-        queue.add(request)
+        return
     }
 
     var iLastTouchUpPosition: Point = Point()
