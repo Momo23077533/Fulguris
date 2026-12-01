@@ -207,7 +207,7 @@ class AboutSettingsFragment : AbstractSettingsFragment() {
         super.onResume()
 
         // Only check for updates once per fragment instance, and only when actually shown to user
-        if (fulguris.Variant.isDownload() && !hasCheckedForUpdates) {
+        if (false) {
             Timber.d("$ihs: Starting update check from onResume")
             findPreference<Preference>(SETTINGS_VERSION)?.apply {title = getString(R.string.checking_for_updates)}
             checkForUpdates()
