@@ -508,6 +508,15 @@ class WebPageClient(
 
         currentUrl = url
 
+        ColdTurkeyBlocker.enforceSafeSearchUrl(url)?.let { enforcedUrl ->
+            Timber.i("$ihs : Enforcing SafeSearch onPageStarted -> $enforcedUrl")
+            view.post {
+                view.stopLoading()
+                view.loadUrl(enforcedUrl, webPageTab.requestHeaders)
+            }
+            return
+        }
+
         updateUrlIfNeeded(url)
 
         val uri  = url.toUri()
@@ -881,6 +890,13 @@ class WebPageClient(
             return true
         }
 
+        ColdTurkeyBlocker.enforceSafeSearchUrl(url)?.let { enforcedUrl ->
+            Timber.i("$ihs : Enforcing SafeSearch navigation -> $enforcedUrl")
+            view.stopLoading()
+            view.loadUrl(enforcedUrl, headers)
+            return true
+        }
+
         // If this is an about page, immediately load, we don't need to leave the app
         // If we are in incognito, immediately load, we don't want the url to leave the app
         if (webPageTab.isIncognito || url.isSpecialUrl() || URLUtil.isAboutUrl(url)) {
@@ -1228,6 +1244,15 @@ class WebPageClient(
         ColdTurkeyBlocker.matchBlockedRule(activity, url)?.let { matchedRule ->
             Timber.i("$ihs : SPA navigation blocked by ColdTurkeyBlocker ($matchedRule): $url")
             ColdTurkeyBlocker.showBlockedPage(view, url, matchedRule)
+            return
+        }
+
+        ColdTurkeyBlocker.enforceSafeSearchUrl(url)?.let { enforcedUrl ->
+            Timber.i("$ihs : Enforcing SafeSearch SPA navigation -> $enforcedUrl")
+            view.post {
+                view.stopLoading()
+                view.loadUrl(enforcedUrl, webPageTab.requestHeaders)
+            }
             return
         }
 
