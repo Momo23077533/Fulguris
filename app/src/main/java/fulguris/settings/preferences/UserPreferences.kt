@@ -82,7 +82,7 @@ class UserPreferences @Inject constructor(
     /**
      * True if the browser should block ads, false otherwise.
      */
-    var adBlockEnabled by preferences.booleanPreference(BLOCK_ADS, false)
+    var adBlockEnabled by preferences.booleanPreference(BLOCK_ADS, true)
 
     /**
      * True if user scripts should be enabled and injected into web pages, false otherwise.
@@ -172,7 +172,7 @@ class UserPreferences @Inject constructor(
     /**
      * The URL of the selected homepage.
      */
-    var homepage by preferences.stringPreference(HOMEPAGE, Uris.AboutBookmarks)
+    var homepage by preferences.stringPreference(HOMEPAGE, Uris.AboutHome)
 
     /**
      * The URL of the selected incognito page.
