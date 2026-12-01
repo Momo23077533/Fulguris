@@ -58,13 +58,13 @@ class LandscapePreferences @Inject constructor(
         // Define our defaults
         // Needs to be static as it is accessed by the base class constructor through the virtual functions above
         val iDefaults = mapOf(
-            PrefKeys.HideStatusBar to true,
-            PrefKeys.HideToolBar to true,
+            PrefKeys.HideStatusBar to false,
+            PrefKeys.HideToolBar to false,
             PrefKeys.ShowToolBarWhenScrollUp to false,
             PrefKeys.ShowToolBarOnPageTop to true,
             PrefKeys.HideToolBarTimeout to 0F,
             PrefKeys.PullToRefresh to true,
-            PrefKeys.ToolbarsBottom to false,
+            PrefKeys.ToolbarsBottom to true,
             PrefKeys.DesktopWidth to 200F,
             PrefKeys.UseCutoutArea to true,
             PrefKeys.SystemGestureClearance to 0F,
