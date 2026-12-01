@@ -12,12 +12,31 @@ import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
 
 /**
- * Hardcoded, non-bypassable Cold Turkey rule enforcer backed by
- * `assets/coldturkey_blocklist.txt`.
+ * Hardcoded, non-bypassable Cold Turkey rule & SafeSearch enforcer
+ * backed by `assets/coldturkey_blocklist.txt`.
  */
 object ColdTurkeyBlocker {
 
     private const val ASSET_FILE = "coldturkey_blocklist.txt"
+
+    private val SEARCH_PARAM_KEYS = setOf(
+        "q", "oq", "as_q", "query", "search_query", "p", "s", "k", "keyword", "keywords", "term", "text", "wd"
+    )
+
+    private val EXPLICIT_SEARCH_ROOTS = listOf(
+        "porn", "pornhub", "xnxx", "xvideos", "xhamster", "brazzers",
+        "redtube", "youporn", "spankbang", "hentai", "onlyfans",
+        "chaturbate", "stripchat", "bongacams", "camsoda", "rule34",
+        "nhentai", "desimms", "viralkand", "viralmms", "spicymms",
+        "mmsleak", "mmstown", "ero-sceny", "erosceny",
+        "سكس", "اباحي", "إباحي", "اباحية", "إباحية",
+        "بورن", "شرموط", "قحب", "زباوي", "متناك"
+    )
+
+    private val EXPLICIT_SEARCH_WORD_REGEX = Regex(
+        "(?<![\\p{L}\\p{N}])(?:xxx|nsfw|milf|boobs|tits|pussy|blowjob|handjob|creampie|gangbang|bukkake|bdsm|sextube|sexvideo|sexvideos|نيك|طيز|كسم)(?![\\p{L}\\p{N}])",
+        RegexOption.IGNORE_CASE
+    )
 
     private data class DomainPathRule(
         val host: String,
@@ -101,6 +120,74 @@ object ColdTurkeyBlocker {
         }
     }
 
+    private fun isGoogleWebSearchHost(host: String): Boolean {
+        return host.startsWith("google.") ||
+            host.startsWith("www.google.") ||
+            host.startsWith("m.google.") ||
+            host.startsWith("images.google.") ||
+            host.startsWith("encrypted.google.")
+    }
+
+    private fun isBingHost(host: String): Boolean {
+        return host == "bing.com" || host.endsWith(".bing.com")
+    }
+
+    /**
+     * Rewrites Google/Bing search URLs to enforce strict SafeSearch (`safe=active` / `adlt=strict`)
+     * regardless of device VPN or cookies. Returns `null` if no rewrite is needed.
+     */
+    fun enforceSafeSearchUrl(rawUrl: String?): String? {
+        if (rawUrl.isNullOrBlank()) return null
+        if (rawUrl.isSpecialUrl() || rawUrl.isAppScheme()) return null
+        if (!rawUrl.startsWith("http://", ignoreCase = true) &&
+            !rawUrl.startsWith("https://", ignoreCase = true)
+        ) {
+            return null
+        }
+
+        val uri = try {
+            Uri.parse(rawUrl)
+        } catch (_: Exception) {
+            return null
+        }
+
+        val host = uri.host?.lowercase()?.trimEnd('.') ?: return null
+        val path = (uri.encodedPath ?: "/").lowercase()
+        val rawQuery = uri.encodedQuery ?: ""
+        val parts = rawQuery.split("&").filter { it.isNotEmpty() }
+        val hasQ = parts.any { it.lowercase().startsWith("q=") }
+
+        if (isGoogleWebSearchHost(host)) {
+            if (path.startsWith("/search") || path.startsWith("/imghp") || path.startsWith("/webhp") || hasQ) {
+                val safeParts = parts.filter { it.lowercase().startsWith("safe=") }
+                if (safeParts.size == 1 && safeParts[0].equals("safe=active", ignoreCase = true)) {
+                    return null
+                }
+                val newParts = parts.filterNot { it.lowercase().startsWith("safe=") }.toMutableList()
+                newParts.add("safe=active")
+                return uri.buildUpon().encodedQuery(newParts.joinToString("&")).build().toString()
+            }
+        }
+
+        if (isBingHost(host)) {
+            if (path.startsWith("/search") ||
+                path.startsWith("/images/search") ||
+                path.startsWith("/videos/search") ||
+                hasQ
+            ) {
+                val adltParts = parts.filter { it.lowercase().startsWith("adlt=") }
+                if (adltParts.size == 1 && adltParts[0].equals("adlt=strict", ignoreCase = true)) {
+                    return null
+                }
+                val newParts = parts.filterNot { it.lowercase().startsWith("adlt=") }.toMutableList()
+                newParts.add("adlt=strict")
+                return uri.buildUpon().encodedQuery(newParts.joinToString("&")).build().toString()
+            }
+        }
+
+        return null
+    }
+
     /**
      * Returns the matched rule string if [rawUrl] is blocked, or null if allowed.
      */
@@ -128,6 +215,15 @@ object ColdTurkeyBlocker {
         val host = uri.host?.lowercase()?.trimEnd('.') ?: return null
         val path = (uri.encodedPath ?: "/").lowercase()
 
+        // Lock Google & Bing SafeSearch settings pages so SafeSearch cannot be turned off
+        if (isGoogleWebSearchHost(host) && (path.startsWith("/safesearch") || path.startsWith("/preferences"))) {
+            return "safesearch-settings-locked"
+        }
+        if (isBingHost(host) && path.startsWith("/account")) {
+            return "safesearch-settings-locked"
+        }
+
+        // 1. Exact + subdomain lookup
         var probe = host
         while (true) {
             if (exactDomains.contains(probe)) return probe
@@ -136,16 +232,19 @@ object ColdTurkeyBlocker {
             probe = probe.substring(dot + 1)
         }
 
+        // 2. Suffix wildcards (*.xxx)
         for (suffix in suffixWildcards) {
             if (host.endsWith(suffix)) return "*$suffix"
         }
 
+        // 3. Prefix wildcards (croxy.*, yandex.*, translate.google.*)
         for (prefix in prefixWildcards) {
             if (host.startsWith("$prefix.") || host.contains(".$prefix.")) {
                 return "$prefix.*"
             }
         }
 
+        // 4. Domain + path rules (e.g., youtube.com/shorts, archive.org/web)
         for (rule in domainPathRules) {
             if (hostMatches(host, rule.host) &&
                 (path == rule.pathPrefix || path.startsWith("${rule.pathPrefix}/"))
@@ -154,8 +253,9 @@ object ColdTurkeyBlocker {
             }
         }
 
-        val isGoogle = host == "google.com" || host.startsWith("google.") || host.contains(".google.")
-        val isBing = host == "bing.com" || host.endsWith(".bing.com")
+        // 5. Cold Turkey search wildcard rules
+        val isGoogle = isGoogleWebSearchHost(host)
+        val isBing = isBingHost(host)
         val isSearchPath = path.startsWith("/search") ||
             (isBing && (path.startsWith("/images/search") || path.startsWith("/videos/search")))
 
@@ -175,6 +275,36 @@ object ColdTurkeyBlocker {
             }
         }
 
+        // 6. Explicit search keyword blocker (blocks searching "porn", etc. before results appear)
+        val rawQueryAndFrag = (uri.encodedQuery ?: "") + "&" + (uri.encodedFragment ?: "")
+        if (rawQueryAndFrag.length > 1) {
+            val extracted = StringBuilder()
+            for (part in rawQueryAndFrag.split("&")) {
+                val eq = part.indexOf('=')
+                if (eq > 0) {
+                    val key = part.substring(0, eq).lowercase()
+                    if (key in SEARCH_PARAM_KEYS || isSearchPath) {
+                        val value = safeDecodePreservingPlus(part.substring(eq + 1)).replace('+', ' ')
+                        if (value.isNotBlank()) {
+                            extracted.append(value).append(' ')
+                        }
+                    }
+                }
+            }
+            val haystack = extracted.toString().trim()
+            if (haystack.isNotEmpty()) {
+                for (root in EXPLICIT_SEARCH_ROOTS) {
+                    if (haystack.contains(root)) {
+                        return "search-keyword:$root"
+                    }
+                }
+                EXPLICIT_SEARCH_WORD_REGEX.find(haystack)?.let { match ->
+                    return "search-keyword:${match.value}"
+                }
+            }
+        }
+
+        // 7. Any extra wildcard rules added in coldturkey_blocklist.txt
         if (extraWildcardRegexes.isNotEmpty()) {
             val decodedTarget = safeDecodePreservingPlus(lowerUrl).replace('+', ' ')
             for ((regex, rawRule) in extraWildcardRegexes) {
@@ -198,7 +328,7 @@ object ColdTurkeyBlocker {
                 .replace(placeholder, "+")
                 .lowercase()
         } catch (_: Exception) {
-            input
+            input.lowercase()
         }
     }
 
@@ -274,7 +404,7 @@ object ColdTurkeyBlocker {
               <div class="card">
                 <div class="icon">🛡️</div>
                 <h1>Site Blocked</h1>
-                <p>This website or search query is blocked by the built-in SafeGuard rules.</p>
+                <p>This website or search query is blocked by SafeGuard &amp; Strict SafeSearch.</p>
                 <div class="box"><span class="label">Matched Rule</span>$escapedRule</div>
                 <div class="box"><span class="label">Blocked URL</span>$escapedUrl</div>
               </div>
