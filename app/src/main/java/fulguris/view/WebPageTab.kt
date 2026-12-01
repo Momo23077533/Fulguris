@@ -7,6 +7,8 @@ package fulguris.view
 
 import fulguris.Capabilities
 import fulguris.R
+
+import fulguris.adblock.ColdTurkeyBlocker
 import fulguris.activity.ThemedActivity
 import fulguris.browser.TabModel
 import fulguris.activity.WebBrowserActivity
@@ -1384,11 +1386,14 @@ class WebPageTab(
      * Will be executed once and then cleared automatically.
      */
     fun loadUrl(aUrl: String, onLoadComplete: (() -> Unit)? = null) {
+		
+val targetUrl = ColdTurkeyBlocker.enforceSafeSearchUrl(aUrl) ?: aUrl
+
 
         // Mark loading for the new page load so the stop button shows right away
         isLoading = true
 
-        iTargetUrl = Uri.parse(aUrl)
+        iTargetUrl = Uri.parse(targetUrl)
 
         // Store the callback if provided
         onLoadCompleteCallback = onLoadComplete
@@ -1403,7 +1408,7 @@ class WebPageTab(
                 loadHistoryPage()
             }
         } else {
-            webView?.loadUrl(aUrl, requestHeaders)
+            webView?.loadUrl(targetUrl, requestHeaders)
         }
     }
 
