@@ -128,7 +128,7 @@ android {
         slions {
             dimension "BRAND"
             isDefault = true
-            applicationId "net.slions.fulguris"
+            applicationId "net.momo.safebrowser"
             versionCode libs.versions.slions.version.code.get().toInteger()
             versionName libs.versions.slions.version.name.get()
         }
