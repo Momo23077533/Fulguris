@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <x.PreferenceCategory
+        android:key="pref_category_focus_lock"
+        android:title="@string/focus_cat_lock"
+        app:singleLineTitle="false">
+
+        <Preference
+            android:key="pref_focus_lock_status"
+            android:title="@string/focus_lock_status_title"
+            app:icon="@drawable/ic_shield_person_outline"
+            app:singleLineTitle="false" />
+
+        <Preference
+            android:key="pref_focus_time_status"
+            android:title="@string/focus_time_status_title"
+            app:icon="@drawable/ic_history"
+            app:singleLineTitle="false" />
+
+        <Preference
+            android:key="pref_focus_storage_status"
+            android:title="@string/focus_storage_status_title"
+            app:icon="@drawable/ic_backup_outline"
+            app:singleLineTitle="false" />
+
+    </x.PreferenceCategory>
+
+    <x.PreferenceCategory
+        android:key="pref_category_focus_shorts"
+        android:title="@string/focus_cat_shorts"
+        app:singleLineTitle="false">
+
+        <x.SwitchPreference
+            android:defaultValue="true"
+            android:key="pref_focus_shorts_yt"
+            android:title="@string/focus_shorts_yt_title"
+            android:summary="@string/focus_shorts_yt_summary"
+            app:singleLineTitle="false" />
+
+        <x.SwitchPreference
+            android:defaultValue="true"
+            android:key="pref_focus_shorts_ig"
+            android:title="@string/focus_shorts_ig_title"
+            android:summary="@string/focus_shorts_ig_summary"
+            app:singleLineTitle="false" />
+
+        <x.SwitchPreference
+            android:defaultValue="true"
+            android:key="pref_focus_shorts_fb"
+            android:title="@string/focus_shorts_fb_title"
+            android:summary="@string/focus_shorts_fb_summary"
+            app:singleLineTitle="false" />
+
+        <x.SwitchPreference
+            android:defaultValue="false"
+            android:key="pref_focus_tiktok"
+            android:title="@string/focus_tiktok_title"
+            android:summary="@string/focus_tiktok_summary"
+            app:singleLineTitle="false" />
+
+    </x.PreferenceCategory>
+
+    <x.PreferenceCategory
+        android:key="pref_category_focus_rules"
+        android:title="@string/focus_cat_rules"
+        app:singleLineTitle="false" />
+
+</androidx.preference.PreferenceScreen>
