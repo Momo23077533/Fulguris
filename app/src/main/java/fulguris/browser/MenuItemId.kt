@@ -36,6 +36,7 @@ enum class MenuItemId {
     NewTab,
     Incognito,
     Options,
+    FocusMode,
     Settings,
     Exit,
 
