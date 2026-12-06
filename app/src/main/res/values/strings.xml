@@ -27,8 +27,8 @@
     <string name="action_downloads">Downloads</string>
     <string name="action_add_bookmark">Add bookmark</string>
     <string name="action_forward">Forward</string>
-    <string name="action_sessions">Sessions</string>
-    <string name="action_new_session">New session</string>
+    <string name="action_sessions">Profiles / Sessions</string>
+    <string name="action_new_session">New profile</string>
     <string name="action_save_session">Save session as</string>
     <string name="action_edit_sessions">Edit sessions</string>
     <string name="enable">Enable</string>
@@ -648,14 +648,14 @@
     <string name="per_year">\u0020/ year</string>
     <string name="session_default">@string/agent_default</string>
     <string name="session_recovery">Recovery</string>
-    <string name="session_name_prompt">Enter session name:</string>
+    <string name="session_name_prompt">Enter profile / account name:</string>
     <string name="session_already_exists">A session with that name already exists!</string>
     <string name="session_cant_delete_current">Can\'t delete current session!</string>
     <string name="dialog_title_session_deletion">Delete session?</string>
     <string name="dialog_message_session_deletion">Session \"<xliff:g id="session_name" example="Shopping">%s</xliff:g>\" will be permanently deleted. This action cannot be undone.</string>
     <string name="dialog_title_configuration_deletion">Delete configuration?</string>
     <string name="dialog_message_configuration_deletion">Configuration \"<xliff:g id="config_name" example="Landscape - 270° - sw718dp">%s</xliff:g>\" will be permanently deleted. This action cannot be undone.</string>
-    <string name="session_switched">Switched to \"%s\"</string>
+    <string name="session_switched">Switched to profile \"%s\"</string>
     <string name="busy">Busy, try again shortly.</string>
 
     <string name="invalid_character_removed">Invalid character removed!</string>
