@@ -884,4 +884,25 @@
     <string name="extension_author_not_specified">Not specified</string>
     <string name="action_install">Install</string>
     <string name="pref_title_source_code">Source code</string>
+    <!-- Focus Mode (StayFocusd) -->
+    <string name="settings_focus">Focus Mode</string>
+    <string name="pref_summary_focus">Block distracting sites, Shorts/Reels, schedules &amp; daily limits</string>
+    <string name="action_focus_mode">Focus Mode</string>
+    <string name="focus_cat_lock">Strict Lock &amp; Protection</string>
+    <string name="focus_lock_status_title">Lock Mode</string>
+    <string name="focus_time_status_title">Trusted Server Time</string>
+    <string name="focus_storage_status_title">Anti-Tamper Storage</string>
+    <string name="focus_cat_shorts">Shorts &amp; Reels Blocker</string>
+    <string name="focus_shorts_yt_title">Block YouTube Shorts</string>
+    <string name="focus_shorts_yt_summary">Blocks /shorts URLs and hides Shorts shelves &amp; tab</string>
+    <string name="focus_shorts_ig_title">Block Instagram Reels</string>
+    <string name="focus_shorts_ig_summary">Blocks /reels URLs and hides Reels links</string>
+    <string name="focus_shorts_fb_title">Block Facebook Reels</string>
+    <string name="focus_shorts_fb_summary">Blocks /reel URLs and hides Reels sections</string>
+    <string name="focus_tiktok_title">Block TikTok</string>
+    <string name="focus_tiktok_summary">Blocks tiktok.com completely</string>
+    <string name="focus_cat_rules">Blocked Sites, Schedules &amp; Daily Limits</string>
+    <string name="focus_perm_dialog_title">Storage Protection Required</string>
+    <string name="focus_perm_dialog_message">Grant All Files Access so your Focus rules, daily timers, and locks stay encrypted across 3 hidden locations and cannot be wiped by Clear Data.</string>
+    <string name="focus_perm_grant_button">Grant Permission</string>
 </resources>
