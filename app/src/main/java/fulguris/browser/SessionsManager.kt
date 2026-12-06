@@ -29,6 +29,11 @@ import timber.log.Timber
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
+import android.content.Context
+import androidx.webkit.Profile
+import androidx.webkit.ProfileStore
+import androidx.webkit.WebViewFeature
+import java.util.UUID
 
 /**
  * Manages session persistence independently of TabsManager initialization state.
@@ -49,6 +54,7 @@ class SessionsManager @Inject constructor(
     // In-memory cache of sessions data - the single source of truth
     private var iSessions: ArrayList<Session> = ArrayList()
     private var iCurrentSessionName: String = ""
+    private val profilePrefs = application.getSharedPreferences("fulguris_session_profiles", Context.MODE_PRIVATE)
 
     init {
         // Load sessions eagerly when singleton is created
@@ -67,6 +73,28 @@ class SessionsManager @Inject constructor(
      */
     fun currentSessionName(): String {
         return iCurrentSessionName
+    }
+
+    fun profileNameForSession(sessionName: String): String {
+        val defaultName = application.getString(fulguris.R.string.session_default)
+        if (sessionName.isBlank() || sessionName == defaultName) {
+            return Profile.DEFAULT_PROFILE_NAME
+        }
+        profilePrefs.getString(sessionName, null)?.let { return it }
+        if (iSessions.isNotEmpty() &&
+            iSessions[0].name == sessionName &&
+            !profilePrefs.all.values.contains(Profile.DEFAULT_PROFILE_NAME)
+        ) {
+            profilePrefs.edit().putString(sessionName, Profile.DEFAULT_PROFILE_NAME).apply()
+            return Profile.DEFAULT_PROFILE_NAME
+        }
+        val generated = "fg_prof_${UUID.randomUUID().toString().replace("-", "").take(12)}"
+        profilePrefs.edit().putString(sessionName, generated).apply()
+        return generated
+    }
+
+    fun profileNameForCurrentSession(): String {
+        return profileNameForSession(iCurrentSessionName)
     }
 
 
@@ -256,6 +284,19 @@ class SessionsManager @Inject constructor(
         // Delete session file
         FileUtils.deleteBundleInStorage(application, fileNameFromSessionName(iSessions[index].name))
 
+        val deletedName = iSessions[index].name
+        val profName = profilePrefs.getString(deletedName, null)
+        profilePrefs.edit().remove(deletedName).apply()
+        if (profName != null &&
+            profName != Profile.DEFAULT_PROFILE_NAME &&
+            WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)
+        ) {
+            try {
+                ProfileStore.getInstance().deleteProfile(profName)
+            } catch (_: Exception) {
+            }
+        }
+
         // Remove session from our list
         iSessions.removeAt(index)
 
@@ -311,6 +352,10 @@ class SessionsManager @Inject constructor(
         val oldName = iSessions[index].name
         // Change session name
         iSessions[index].name = aNewName
+        val existingProf = profilePrefs.getString(oldName, null)
+        if (existingProf != null) {
+            profilePrefs.edit().remove(oldName).putString(aNewName, existingProf).apply()
+        }
 
         // Renamed session is the current session
         val needsCurrentSessionUpdate = iCurrentSessionName == oldName
@@ -348,6 +393,7 @@ class SessionsManager @Inject constructor(
         // Clear cache
         iSessions.clear()
         iCurrentSessionName = ""
+        profilePrefs.edit().clear().apply()
     }
 }
 
