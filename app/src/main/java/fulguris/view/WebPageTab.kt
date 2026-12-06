@@ -54,6 +54,7 @@ import androidx.annotation.RequiresApi
 import androidx.collection.ArrayMap
 import androidx.webkit.CustomHeader
 import androidx.webkit.Profile
+import androidx.webkit.ProfileStore
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
@@ -97,7 +98,8 @@ class WebPageTab(
     private val incognitoPageInitializer: IncognitoPageInitializer,
     private val bookmarkPageInitializer: BookmarkPageInitializer,
     private val downloadPageInitializer: DownloadPageInitializer,
-    private val historyPageInitializer: HistoryPageInitializer
+    private val historyPageInitializer: HistoryPageInitializer,
+    val profileName: String = Profile.DEFAULT_PROFILE_NAME
 ): WebView.FindListener,
     SharedPreferences.OnSharedPreferenceChangeListener {
 
@@ -502,6 +504,18 @@ class WebPageTab(
         webPageClient = WebPageClient(activity, this)
         // Inflate our WebView as loading it from XML layout is needed to be able to set scrollbars color
         webView = activity.layoutInflater.inflate(R.layout.webview, null) as WebViewEx
+        if (!isIncognito &&
+            profileName != Profile.DEFAULT_PROFILE_NAME &&
+            WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)
+        ) {
+            try {
+                val profileStore = ProfileStore.getInstance()
+                val customProfile = profileStore.getOrCreateProfile(profileName)
+                WebViewCompat.setProfile(webView!!, customProfile.name)
+            } catch (e: Exception) {
+                Timber.e(e, "Failed to assign WebView profile: $profileName")
+            }
+		}
         webView?.apply {
             proxy = this@WebPageTab
             Timber.d("WebView scrollbar defaults: ${scrollBarSize.toFloat().dp}, $scrollBarDefaultDelayBeforeFade, $scrollBarFadeDuration")
@@ -729,7 +743,16 @@ class WebPageTab(
         settings.textZoom = userPreferences.browserTextSize +  MIN_BROWSER_TEXT_SIZE
 
         // Apply default settings for third-party cookies
-        CookieManager.getInstance().setAcceptThirdPartyCookies(webView, defaultDomainSettings.thirdPartyCookies)
+        val cookieManager = if (!isIncognito && WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
+            try {
+                WebViewCompat.getProfile(webView!!).cookieManager
+            } catch (_: Exception) {
+                CookieManager.getInstance()
+            }
+        } else {
+            CookieManager.getInstance()
+        }
+        cookieManager.setAcceptThirdPartyCookies(webView, defaultDomainSettings.thirdPartyCookies)
 
 
         applyDarkMode();
