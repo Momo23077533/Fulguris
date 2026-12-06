@@ -206,6 +206,14 @@
                         android:text="@string/options" />
 
                     <TextView
+                        android:id="@+id/menuItemFocusMode"
+                        style="@style/BrowserTextMenuItem"
+                        android:visibility="gone"
+                        tools:visibility="visible"
+                        app:drawableStartCompat="@drawable/ic_shield_person_outline"
+                        android:text="@string/action_focus_mode" />
+
+                    <TextView
                         android:id="@+id/menuItemSettings"
                         style="@style/BrowserTextMenuItem"
                         android:visibility="gone"
