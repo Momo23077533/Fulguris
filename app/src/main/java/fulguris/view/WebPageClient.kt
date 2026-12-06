@@ -595,7 +595,16 @@ class WebPageClient(
         }
 
         // Third-party cookies
-        CookieManager.getInstance().setAcceptThirdPartyCookies(view, domainPreferences.thirdPartyCookies)
+        val cookieManager = if (!webPageTab.isIncognito && androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.MULTI_PROFILE)) {
+            try {
+                androidx.webkit.WebViewCompat.getProfile(view).cookieManager
+            } catch (_: Exception) {
+                CookieManager.getInstance()
+            }
+        } else {
+            CookieManager.getInstance()
+        }
+        cookieManager.setAcceptThirdPartyCookies(view, domainPreferences.thirdPartyCookies)
 
         // Only set the SSL state if there isn't an error for the current URL.
         sslState = if (sslErrorUrls.contains(url)) {
