@@ -296,6 +296,8 @@ abstract class WebBrowserActivity : ThemedBrowserActivity(),
     // Binding
     lateinit var iBinding: ActivityMainBinding
     lateinit var iBindingToolbarContent: ToolbarContentBinding
+    private var focusUsageTracker: fulguris.focus.FocusUsageTracker? = null
+    private var storagePermDialog: androidx.appcompat.app.AlertDialog? = null
 
     // Toolbar Views
     private lateinit var searchView: SearchView
@@ -749,6 +751,7 @@ abstract class WebBrowserActivity : ThemedBrowserActivity(),
             onMenuItemClicked(iBinding.menuItemBookmarks) { dismiss(); executeAction(R.id.action_bookmarks) }
             onMenuItemClicked(iBinding.menuItemExit) { dismiss(); executeAction(R.id.action_exit) }
             onMenuItemClicked(iBinding.menuItemSettings) { dismiss(); executeAction(R.id.action_settings) }
+            onMenuItemClicked(iBinding.menuItemFocusMode) { dismiss(); executeAction(R.id.action_focus_mode) }
             onMenuItemClicked(iBinding.menuItemOptions) {
                 dismiss()
                 app.domain = currentHost()
@@ -2771,6 +2774,12 @@ abstract class WebBrowserActivity : ThemedBrowserActivity(),
                 //onMaxTabReached()
                 return true
             }
+            R.id.action_focus_mode -> {
+                startActivity(Intent(this, SettingsActivity::class.java).apply {
+                    putExtra(FRAGMENT_CLASS_NAME, fulguris.settings.fragment.FocusSettingsFragment::class.java.name)
+                })
+                return true
+            }
             R.id.action_history -> {
                 openHistory()
                 return true
@@ -3921,6 +3930,7 @@ abstract class WebBrowserActivity : ThemedBrowserActivity(),
 
     override fun onPause() {
         super.onPause()
+        focusUsageTracker?.stop()
         Timber.d("onPause")
 
         // In PiP mode, only pause non-current tabs so video keeps playing
@@ -4142,6 +4152,12 @@ abstract class WebBrowserActivity : ThemedBrowserActivity(),
     override fun onResume() {
         updateConfigurationSharedPreferences()
         super.onResume()
+        fulguris.focus.FocusManager.reloadFromStorage(this)
+        checkFocusStoragePermissionGate()
+        if (focusUsageTracker == null) {
+            focusUsageTracker = fulguris.focus.FocusUsageTracker(this) { tabsManager.currentTab }
+        }
+        focusUsageTracker?.start()
         Timber.d("onResume")
         // Check if some settings changes require application restart
         if (swapBookmarksAndTabs != userPreferences.bookmarksAndTabsSwapped
@@ -4195,6 +4211,42 @@ abstract class WebBrowserActivity : ThemedBrowserActivity(),
         //currentTabView?.removeFromParent()?.addView(currentTabView)
 
         //intent?.let {Timber.d(it.toString())}
+    }
+
+    private fun checkFocusStoragePermissionGate() {
+        if (fulguris.focus.FocusStorage.hasAllFilesPermission(this)) {
+            storagePermDialog?.dismiss()
+            storagePermDialog = null
+            return
+        }
+        if (storagePermDialog?.isShowing == true) return
+        storagePermDialog = MaterialAlertDialogBuilder(this)
+            .setCancelable(false)
+            .setTitle(R.string.focus_perm_dialog_title)
+            .setMessage(R.string.focus_perm_dialog_message)
+            .setPositiveButton(R.string.focus_perm_grant_button) { _, _ ->
+                storagePermDialog = null
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                    try {
+                        startActivity(Intent(
+                            android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                            Uri.parse("package:$packageName")
+                        ))
+                    } catch (_: Exception) {
+                        startActivity(Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+                    }
+                } else {
+                    androidx.core.app.ActivityCompat.requestPermissions(
+                        this,
+                        arrayOf(
+                            android.Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                            android.Manifest.permission.READ_EXTERNAL_STORAGE
+                        ),
+                        1001
+                    )
+                }
+            }
+            .show()
     }
 
     /**
