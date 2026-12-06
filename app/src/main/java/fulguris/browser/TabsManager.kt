@@ -504,7 +504,8 @@ class TabsManager @Inject constructor(
                 incognitoPageInitializer,
                 bookmarkPageInitializer,
                 downloadPageInitializer,
-                historyPageInitializer
+                historyPageInitializer,
+                sessionsManager.profileNameForCurrentSession()
         )
 
         // Add our new tab at the specified position
