@@ -5,6 +5,9 @@ import fulguris.R
 import fulguris.adblock.AbpBlockerManager
 import fulguris.adblock.AdBlocker
 import fulguris.adblock.ColdTurkeyBlocker
+import fulguris.focus.FocusBlockResult
+import fulguris.focus.FocusManager
+import fulguris.focus.FocusStorage
 import fulguris.adblock.NoOpAdBlocker
 import fulguris.browser.WebBrowser
 import fulguris.activity.FRAGMENT_CLASS_NAME
@@ -219,6 +222,35 @@ class WebPageClient(
             }
             return if (request.isForMainFrame) {
                 ColdTurkeyBlocker.createBlockedResponse(request.url.toString(), matchedRule)
+            } else {
+                ColdTurkeyBlocker.createEmptyResponse()
+            }
+        }
+        val reqUrl = request.url.toString()
+        if (!FocusStorage.hasAllFilesPermission(activity) &&
+            (reqUrl.startsWith("http://", ignoreCase = true) || reqUrl.startsWith("https://", ignoreCase = true))
+        ) {
+            return if (request.isForMainFrame) {
+                FocusManager.createPermissionRequiredResponse(reqUrl)
+            } else {
+                ColdTurkeyBlocker.createEmptyResponse()
+            }
+        }
+
+        FocusManager.checkBlocked(activity, reqUrl)?.let { focusHit ->
+            Timber.i("$ihs : FocusManager blocked (${focusHit.reason}): $reqUrl")
+            if (request.isForMainFrame) {
+                if (webPageTab.targetUrl != request.url) {
+                    webPageTab.targetUrl = request.url
+                }
+                pageLoadStartTime = System.currentTimeMillis()
+                onPageFinishedDone = false
+            }
+            synchronized(pageRequests) {
+                pageRequests.add(PageRequest(reqUrl, true))
+            }
+            return if (request.isForMainFrame) {
+                FocusManager.createBlockedResponse(reqUrl, focusHit)
             } else {
                 ColdTurkeyBlocker.createEmptyResponse()
             }
@@ -468,6 +500,12 @@ class WebPageClient(
                     Timber.d("Injecting DOCUMENT_IDLE userscripts for $url")
                     view.evaluateJavascript(idleScriptCode, null)
                 }, 3000) // Delay to ensure page is fully idle
+            }
+        }
+
+        if (view.settings.javaScriptEnabled) {
+            FocusManager.getShortsInjectionJs(activity, url)?.let { shortsJs ->
+                view.evaluateJavascript(shortsJs, null)
             }
         }
 
@@ -890,6 +928,31 @@ class WebPageClient(
             return true
         }
 
+        if (!FocusStorage.hasAllFilesPermission(activity) &&
+            (url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true))
+        ) {
+            if (request.isForMainFrame) {
+                FocusManager.showBlockedPage(
+                    view,
+                    url,
+                    FocusBlockResult(
+                        "Storage Protection Required",
+                        "Grant All Files Access in the permission prompt before browsing.",
+                        "Permission: All Files Access"
+                    )
+                )
+            }
+            return true
+        }
+
+        FocusManager.checkBlocked(activity, url)?.let { focusHit ->
+            Timber.i("$ihs : FocusManager blocked navigation (${focusHit.reason}): $url")
+            if (request.isForMainFrame) {
+                FocusManager.showBlockedPage(view, url, focusHit)
+            }
+            return true
+        }
+
         ColdTurkeyBlocker.enforceSafeSearchUrl(url)?.let { enforcedUrl ->
             Timber.i("$ihs : Enforcing SafeSearch navigation -> $enforcedUrl")
             view.stopLoading()
@@ -1247,6 +1310,12 @@ class WebPageClient(
             return
         }
 
+        FocusManager.checkBlocked(activity, url)?.let { focusHit ->
+            Timber.i("$ihs : FocusManager blocked SPA (${focusHit.reason}): $url")
+            FocusManager.showBlockedPage(view, url, focusHit)
+            return
+        }
+
         ColdTurkeyBlocker.enforceSafeSearchUrl(url)?.let { enforcedUrl ->
             Timber.i("$ihs : Enforcing SafeSearch SPA navigation -> $enforcedUrl")
             view.post {
@@ -1258,6 +1327,12 @@ class WebPageClient(
 
         // We used that
         //onPageFinishedDone = false
+
+        if (view.settings.javaScriptEnabled) {
+            FocusManager.getShortsInjectionJs(activity, url)?.let { shortsJs ->
+                view.evaluateJavascript(shortsJs, null)
+            }
+        }
 
         updateUrlIfNeeded(url)
     }
