@@ -132,6 +132,15 @@ object MenuItems {
             canBeInTabMenu = true,
             defaultMenu = MenuType.MainMenu
         ),
+        MenuItemId.FocusMode to MenuItem(
+            id = MenuItemId.FocusMode,
+            labelId = R.string.action_focus_mode,
+            iconId = R.drawable.ic_shield_person_outline,
+            viewId = R.id.menuItemFocusMode,
+            canBeInMainMenu = true,
+            canBeInTabMenu = true,
+            defaultMenu = MenuType.MainMenu
+        ),
         MenuItemId.Settings to MenuItem(
             id = MenuItemId.Settings,
             labelId = R.string.settings,
