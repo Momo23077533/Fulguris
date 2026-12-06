@@ -4,6 +4,14 @@
     xmlns:android="http://schemas.android.com/apk/res/android">
 
     <Preference
+        x:fragment="fulguris.settings.fragment.FocusSettingsFragment"
+        x:title="@string/settings_focus"
+        x:summary="@string/pref_summary_focus"
+        x:icon="@drawable/ic_shield_person_outline"
+        x:singleLineTitle="false"
+        />
+
+    <Preference
         x:fragment="fulguris.settings.fragment.DisplaySettingsFragment"
         x:title="@string/pref_title_appearance"
         x:summary="@string/pref_summary_appearance"
