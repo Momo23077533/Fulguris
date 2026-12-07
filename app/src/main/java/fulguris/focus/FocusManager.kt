@@ -492,13 +492,16 @@ object FocusManager {
                     if (!document.getElementById('fg-shorts-style')) {
                         var st = document.createElement('style');
                         st.id = 'fg-shorts-style';
-                        st.textContent = 'ytm-reel-shelf-renderer,ytd-reel-shelf-renderer,ytd-rich-shelf-renderer[is-shorts],ytm-shorts-lockup-view-model,a[href*="/shorts"]{display:none!important;}';
+                        st.textContent = 'ytm-reel-shelf-renderer,ytd-reel-shelf-renderer,ytd-rich-shelf-renderer[is-shorts],ytm-shorts-lockup-view-model,ytm-reel-item-renderer,a[href*="/shorts"]{display:none!important;}';
                         (document.head || document.documentElement).appendChild(st);
                     }
                     function hideYtShorts() {
-                        document.querySelectorAll('ytm-reel-shelf-renderer,ytd-reel-shelf-renderer,ytd-rich-shelf-renderer[is-shorts],a[href*="/shorts"]').forEach(function(el) {
-                            var row = el.closest('ytm-rich-section-renderer,ytm-item-section-renderer,ytm-pivot-bar-item-renderer,ytd-guide-entry-renderer,ytd-mini-guide-entry-renderer');
-                            if (row) row.style.setProperty('display', 'none', 'important');
+                        document.querySelectorAll('ytm-reel-shelf-renderer,ytd-reel-shelf-renderer,ytd-rich-shelf-renderer[is-shorts],ytm-shorts-lockup-view-model,ytm-reel-item-renderer').forEach(function(el) {
+                            el.style.setProperty('display', 'none', 'important');
+                        });
+                        document.querySelectorAll('a[href*="/shorts"]').forEach(function(el) {
+                            var card = el.closest('ytm-reel-shelf-renderer,ytd-reel-shelf-renderer,ytd-rich-shelf-renderer[is-shorts],ytm-shorts-lockup-view-model,ytm-reel-item-renderer,ytm-video-with-context-renderer,ytd-video-renderer,ytm-compact-video-renderer,ytm-rich-item-renderer,ytm-pivot-bar-item-renderer,ytd-guide-entry-renderer,ytd-mini-guide-entry-renderer');
+                            if (card) card.style.setProperty('display', 'none', 'important');
                             else el.style.setProperty('display', 'none', 'important');
                         });
                         document.querySelectorAll('ytm-pivot-bar-item-renderer,yt-chip-cloud-chip-renderer').forEach(function(el) {
